@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categories - BookHub Bookstore</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <h1>📚 BookHub</h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="books.html">Books</a></li>
+                <li><a href="categories.html" class="active">Categories</a></li>
+                <li><a href="contact.html">Contact</a></li>
+                <li><a href="cart.html" class="cart-link">🛒 Cart <span id="cart-count" class="cart-count">0</span></a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container page-content">
+        <h2>Book Categories</h2>
+        
+        <div class="categories-full-grid">
+            <div class="category-full-card" onclick="filterByCategory('Fiction')">
+                <div class="category-icon-large">📖</div>
+                <h3>Fiction</h3>
+                <p id="fiction-count">0 Books</p>
+            </div>
+            <div class="category-full-card" onclick="filterByCategory('Science')">
+                <div class="category-icon-large">🔬</div>
+                <h3>Science</h3>
+                <p id="science-count">0 Books</p>
+            </div>
+            <div class="category-full-card" onclick="filterByCategory('History')">
+                <div class="category-icon-large">🏛️</div>
+                <h3>History</h3>
+                <p id="history-count">0 Books</p>
+            </div>
+            <div class="category-full-card" onclick="filterByCategory('Self-help')">
+                <div class="category-icon-large">💡</div>
+                <h3>Self-help</h3>
+                <p id="selfhelp-count">0 Books</p>
+            </div>
+        </div>
+
+        <h3 style="margin-top: 40px; margin-bottom: 20px;">Selected Category Books</h3>
+        <div class="books-grid" id="category-books-container">
+            <!-- Books will be loaded here -->
+        </div>
+    </div>
+
+    <!-- Book Preview Modal -->
+    <div id="book-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div class="modal-body">
+                <div class="modal-image">
+                    <div id="modal-cover" class="book-cover-large"></div>
+                </div>
+                <div class="modal-info">
+                    <h2 id="modal-title"></h2>
+                    <p class="modal-author" id="modal-author"></p>
+                    <p class="modal-category" id="modal-category"></p>
+                    <div class="modal-rating">
+                        <span id="modal-rating"></span>
+                        <span id="modal-rating-count"></span>
+                    </div>
+                    <p class="modal-price" id="modal-price"></p>
+                    <p class="modal-description" id="modal-description"></p>
+                    <button id="modal-add-btn" class="btn btn-primary">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 BookHub. All rights reserved. | <a href="contact.html">Contact Us</a></p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        let selectedCategory = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCategoryCounts();
+            filterByCategory('Fiction');
+        });
+
+        function updateCategoryCounts() {
+            const categories = ['Fiction', 'Science', 'History', 'Self-help'];
+            categories.forEach(cat => {
+                const count = books.filter(b => b.category === cat).length;
+                document.getElementById(cat.toLowerCase().replace('-', '') + '-count').textContent = count + ' Books';
+            });
+        }
+
+        function filterByCategory(category) {
+            selectedCategory = category;
+            const categoryBooks = books.filter(b => b.category === category);
+            const container = document.getElementById('category-books-container');
+            container.innerHTML = categoryBooks.map(book => createBookCard(book)).join('');
+            attachBookCardListeners();
+        }
+    </script>
+</body>
+</html>

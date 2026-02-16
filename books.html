@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Books - BookHub Bookstore</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <h1>📚 BookHub</h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="books.html" class="active">Books</a></li>
+                <li><a href="categories.html">Categories</a></li>
+                <li><a href="contact.html">Contact</a></li>
+                <li><a href="cart.html" class="cart-link">🛒 Cart <span id="cart-count" class="cart-count">0</span></a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container page-content">
+        <!-- Sidebar Filters -->
+        <aside class="sidebar">
+            <h3>Filters</h3>
+            
+            <div class="filter-group">
+                <h4>Category</h4>
+                <div class="filter-options">
+                    <label><input type="checkbox" class="category-filter" value="all" checked> All Categories</label>
+                    <label><input type="checkbox" class="category-filter" value="Fiction"> Fiction</label>
+                    <label><input type="checkbox" class="category-filter" value="Science"> Science</label>
+                    <label><input type="checkbox" class="category-filter" value="History"> History</label>
+                    <label><input type="checkbox" class="category-filter" value="Self-help"> Self-help</label>
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <h4>Price Range</h4>
+                <input type="range" id="price-filter" min="0" max="50" value="50" class="price-slider">
+                <p>Max: $<span id="price-value">50</span></p>
+            </div>
+
+            <div class="filter-group">
+                <h4>Rating</h4>
+                <div class="filter-options">
+                    <label><input type="radio" name="rating" value="all" checked> All Ratings</label>
+                    <label><input type="radio" name="rating" value="5"> ⭐⭐⭐⭐⭐ 5 Stars</label>
+                    <label><input type="radio" name="rating" value="4"> ⭐⭐⭐⭐ 4+ Stars</label>
+                    <label><input type="radio" name="rating" value="3"> ⭐⭐⭐ 3+ Stars</label>
+                </div>
+            </div>
+
+            <button id="reset-filters" class="btn btn-secondary">Reset Filters</button>
+        </aside>
+
+        <!-- Books Display -->
+        <main class="main-content">
+            <div class="books-header">
+                <h2>All Books</h2>
+                <select id="sort-select" class="sort-dropdown">
+                    <option value="default">Sort By</option>
+                    <option value="price-low">Price: Low to High</option>
+                    <option value="price-high">Price: High to Low</option>
+                    <option value="rating">Highest Rated</option>
+                    <option value="title">Title: A-Z</option>
+                </select>
+            </div>
+
+            <div class="books-grid" id="books-container">
+                <!-- Books will be loaded here by JavaScript -->
+            </div>
+
+            <div id="no-results" class="no-results" style="display:none;">
+                <p>No books found matching your filters.</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Book Preview Modal -->
+    <div id="book-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div class="modal-body">
+                <div class="modal-image">
+                    <div id="modal-cover" class="book-cover-large"></div>
+                </div>
+                <div class="modal-info">
+                    <h2 id="modal-title"></h2>
+                    <p class="modal-author" id="modal-author"></p>
+                    <p class="modal-category" id="modal-category"></p>
+                    <div class="modal-rating">
+                        <span id="modal-rating"></span>
+                        <span id="modal-rating-count"></span>
+                    </div>
+                    <p class="modal-price" id="modal-price"></p>
+                    <p class="modal-description" id="modal-description"></p>
+                    <button id="modal-add-btn" class="btn btn-primary">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 BookHub. All rights reserved. | <a href="contact.html">Contact Us</a></p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        let filteredBooks = [...books];
+        let currentModal = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            renderBooks(filteredBooks);
+            setupFilterListeners();
+            setupSortListener();
+        });
+
+        function setupFilterListeners() {
+            const categoryFilters = document.querySelectorAll('.category-filter');
+            const priceFilter = document.getElementById('price-filter');
+            const ratingFilters = document.querySelectorAll('input[name="rating"]');
+            const resetBtn = document.getElementById('reset-filters');
+
+            categoryFilters.forEach(filter => {
+                filter.addEventListener('change', applyFilters);
+            });
+            priceFilter.addEventListener('input', function() {
+                document.getElementById('price-value').textContent = this.value;
+                applyFilters();
+            });
+            ratingFilters.forEach(filter => {
+                filter.addEventListener('change', applyFilters);
+            });
+            resetBtn.addEventListener('click', resetFilters);
+        }
+
+        function applyFilters() {
+            const selectedCategories = Array.from(document.querySelectorAll('.category-filter:checked')).map(c => c.value);
+            const maxPrice = parseFloat(document.getElementById('price-filter').value);
+            const minRating = parseFloat(document.querySelector('input[name="rating"]:checked').value || 0);
+
+            filteredBooks = books.filter(book => {
+                const categoryMatch = selectedCategories.includes('all') || selectedCategories.includes(book.category);
+                const priceMatch = book.price <= maxPrice;
+                const ratingMatch = minRating === 'all' || book.rating >= minRating;
+                return categoryMatch && priceMatch && ratingMatch;
+            });
+
+            renderBooks(filteredBooks);
+        }
+
+        function setupSortListener() {
+            document.getElementById('sort-select').addEventListener('change', function(e) {
+                if (e.target.value === 'price-low') {
+                    filteredBooks.sort((a, b) => a.price - b.price);
+                } else if (e.target.value === 'price-high') {
+                    filteredBooks.sort((a, b) => b.price - a.price);
+                } else if (e.target.value === 'rating') {
+                    filteredBooks.sort((a, b) => b.rating - a.rating);
+                } else if (e.target.value === 'title') {
+                    filteredBooks.sort((a, b) => a.title.localeCompare(b.title));
+                }
+                renderBooks(filteredBooks);
+            });
+        }
+
+        function resetFilters() {
+            document.querySelectorAll('.category-filter').forEach(c => {
+                if (c.value === 'all') c.checked = true;
+                else c.checked = false;
+            });
+            document.getElementById('price-filter').value = 50;
+            document.getElementById('price-value').textContent = 50;
+            document.querySelector('input[name="rating"][value="all"]').checked = true;
+            filteredBooks = [...books];
+            renderBooks(filteredBooks);
+        }
+
+        function renderBooks(booksToRender) {
+            const container = document.getElementById('books-container');
+            const noResults = document.getElementById('no-results');
+
+            if (booksToRender.length === 0) {
+                container.innerHTML = '';
+                noResults.style.display = 'block';
+            } else {
+                container.innerHTML = booksToRender.map(book => createBookCard(book)).join('');
+                noResults.style.display = 'none';
+                attachBookCardListeners();
+            }
+        }
+    </script>
+</body>
+</html>
